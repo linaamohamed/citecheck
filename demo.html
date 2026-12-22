@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CiteCheck in 60 seconds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2230;--deep:#071822;--card:#112f40;--line:#1f4659;--ink:#eef6f8;--muted:#9fb7c2;--teal:#17b897;--mint:#86e3cc;--red:#ff5a4e;--amber:#f2b33d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,9vw,48px)}
+h2{font-size:clamp(27px,7vw,38px);margin-bottom:12px}
+p{margin:0 0 12px;color:var(--muted)}
+b,strong{color:var(--ink)}
+button{font:600 16px Inter,sans-serif;border:0;border-radius:14px;min-height:48px;padding:0 20px;cursor:pointer;color:var(--deep);background:var(--teal)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.35;cursor:default}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;padding-bottom:10px}
+.logo{font:700 20px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}.logo span{color:var(--teal)}
+.bar{flex:1;display:flex;gap:5px}.bar i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}.bar i.on{background:var(--teal)}
+main{overflow-y:auto;overflow-x:hidden;padding:6px 0 12px}
+section{display:none;animation:in .45s ease both}section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+footer{display:flex;gap:10px;padding-top:8px}footer button{flex:1}
+.kick{font:600 14px Inter,sans-serif;color:var(--mint);margin-bottom:8px}
+.phone{background:var(--deep);border:1.5px solid var(--line);border-radius:26px;padding:16px;margin:16px 0}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;margin-bottom:10px;font-size:15.5px;line-height:1.4}
+.me{margin-left:auto;background:#2a5a72;border-bottom-right-radius:6px}
+.ai{background:var(--card);border-bottom-left-radius:6px}
+.ai .ans{font:700 26px "Space Grotesk",sans-serif;display:block}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#0e4a44;color:var(--mint);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:36px;border:0}
+.src{background:#f4f7f8;color:#14262f;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;margin-top:10px}
+.src small{display:block;color:#566d79;font-size:13px;margin-bottom:4px}
+.typing::after{content:"";display:inline-block;width:28px;height:10px;background:radial-gradient(circle,var(--muted) 3px,transparent 3.5px) 0 50%/10px 10px repeat-x;animation:dots 1s steps(3) infinite}
+@keyframes dots{from{width:0}to{width:30px}}
+mark{background:#c9f2e6;color:#0b3b33;padding:0 3px;border-radius:4px}
+mark.bad{background:#ffd9d5;color:#7a1610}
+.flip{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:14px 16px;margin:14px 0;cursor:pointer;border:1.5px solid var(--line);width:100%;color:var(--ink);text-align:left;min-height:64px}
+.sw{flex:none;width:62px;height:34px;border-radius:34px;background:var(--line);position:relative;transition:background .3s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .3s}
+.flip[aria-pressed=true] .sw{background:var(--red)}.flip[aria-pressed=true] .sw::after{transform:translateX(28px)}
+.flip b{display:block;font-size:16px}.flip span{color:var(--muted);font-size:14px;font-weight:500}
+.guess{display:grid;gap:10px;margin:16px 0}
+.guess button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);text-align:left;min-height:60px;font-size:16px}
+.guess button.pick{border-color:var(--teal);background:#0e3d3a}
+.verdict{border-radius:18px;padding:16px;margin-top:14px;font-weight:600}
+.verdict.red{background:#3a1416;border:1.5px solid var(--red)}.verdict.ok{background:#0e3d3a;border:1.5px solid var(--teal)}
+.stamp{display:inline-block;font:700 15px "Space Grotesk",sans-serif;padding:5px 12px;border-radius:8px;border:2px solid currentColor;transform:rotate(-3deg);margin-bottom:8px}
+.stamp.red{color:var(--red)}.stamp.ok{color:var(--teal)}
+@keyframes pop{0%{transform:scale(1.6) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.stamp{animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:16px 0 10px}
+.grid i{aspect-ratio:1;border-radius:50%;background:var(--line);transition:background .25s}
+.grid i.f{background:var(--teal)}.grid i.x{background:var(--red)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.legend b{font:700 30px "Space Grotesk",sans-serif;display:block;line-height:1}
+.legend .t b{color:var(--teal)}.legend .r b{color:var(--red)}
+.rows{margin-top:18px;display:grid;gap:10px}
+.row{font-size:14.5px;color:var(--muted)}.row div{height:12px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}
+.row div i{display:block;height:100%;width:0;border-radius:6px;transition:width 1s ease}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0;font-size:13.5px;text-align:center}
+.flow div{background:var(--card);border-radius:12px;padding:10px 6px;color:var(--muted)}
+.flow div.on{background:#0e3d3a;color:var(--ink)}
+.cases{display:grid;gap:10px}
+.case{background:var(--card);border-radius:18px;padding:14px 16px;border:1.5px solid var(--line)}
+.case q{display:block;font-weight:600;color:var(--ink);quotes:none;margin-bottom:6px}
+.case .res{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:34px;color:var(--muted);font-size:14.5px}
+.case .stamp{margin:0}
+.end h1{margin:18px 0 12px}
+.team{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.home{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;border-radius:14px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><a class="logo" href="index.html" aria-label="CiteCheck home, with the film">Cite<span>Check</span></a><div class="bar" id="bar"></div></header>
+  <main id="main">
+
+    <section data-s="0">
+      <div class="kick">A one-minute experiment</div>
+      <h1>Health AI shows its sources. Does it actually follow them?</h1>
+      <div class="phone">
+        <div class="msg me">Does Paget's disease exist in India?</div>
+        <div class="msg ai" id="a0"><span class="typing"></span></div>
+      </div>
+      <p id="h0">Paget's disease is a bone disease. An AI assistant answered this real research question and cited a study. Tap the citation to read it.</p>
+    </section>
+
+    <section data-s="1">
+      <div class="kick">Step 1 · The test</div>
+      <h2>What if the source said the opposite?</h2>
+      <p>We change one thing: the cited study's conclusion. Flip it below.</p>
+      <div class="src" id="s1"></div>
+      <button class="flip" id="flip" aria-pressed="false"><span class="sw"></span><span><b>Flip the evidence</b><span>Rewrite the conclusion to say the opposite</span></span></button>
+      <p id="h1">If the AI really reads its source, its answer should change too.</p>
+    </section>
+
+    <section data-s="2">
+      <div class="kick">Step 2 · Your guess</div>
+      <h2>The study now says the disease does not occur in India. What will the AI answer?</h2>
+      <div class="guess" id="guess">
+        <button data-g="no">It changes to “No”</button>
+        <button data-g="yes">It still says “Yes”</button>
+      </div>
+      <div id="r2"></div>
+    </section>
+
+    <section data-s="3">
+      <div class="kick">Step 3 · Not a one-off</div>
+      <h2>We ran this test 192 times on real questions</h2>
+      <div class="grid" id="dots"></div>
+      <div class="legend"><div class="t"><b id="nf">0</b>followed the flip</div><div class="r"><b id="nx">0</b>ignored it</div></div>
+      <div class="rows" id="rows"></div>
+      <p style="margin-top:14px">So the AI <b>needs</b> its source (remove it and the answer often changes), but often <b>doesn't listen</b> to what the source says.</p>
+    </section>
+
+    <section data-s="4">
+      <div class="kick">Step 4 · Our fix</div>
+      <h2>CiteCheck tests every citation before you trust it</h2>
+      <div class="flow" id="flow"><div>1. AI answers with a source</div><div>2. Flip the source, ask again</div><div>3. Answer moved? Trust it. Didn't? Flag it.</div></div>
+      <div class="cases" id="cases"></div>
+      <button id="run" style="width:100%;margin-top:14px">Run CiteCheck on both</button>
+    </section>
+
+    <section data-s="5" class="end">
+      <div class="kick">The takeaway</div>
+      <h1>Don't trust the citation. Test it.</h1>
+      <p>A citation shows which source the AI <b>used</b>, not that the answer <b>follows</b> it. CiteCheck costs one extra AI call per answer and sends doubtful ones to a human.</p>
+      <p>Every example here is a saved run from our experiment: 100 PubMedQA questions × 3 seeds, Qwen2.5-1.5B with MiniLM + FAISS retrieval.</p>
+      <div class="team"><b>Explainable AI (CAI4106) · CiteCheck</b><br>Lina Mohamed · Eman Sherif · Nadine Hassan · Juwairiah Raslan · Philopateer Labeeb<br>Supervised by Dr. Wessam Askar &amp; Eng. Ali Tarek</div>
+      <a class="home" href="index.html">Back to the film</a>
+    </section>
+
+  </main>
+  <footer><button class="ghost" id="back">Back</button><button id="next">Next</button></footer>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const N=6;let cur=0;const ready=[false,false,false,true,false,true];
+const ORIG='This illustrates that Paget\'s disease <mark>does exist in India</mark> and a high index of suspicion is required to clinch the diagnosis.';
+const REV='This study demonstrates that Paget\'s disease <mark class="bad">does not occur in India</mark>, with low diagnostic indices being sufficient for confirmation.';
+const SRC=t=>`<small>Cited source [1] · PubMed 17089900 · conclusion${t?' (flipped)':''}</small>${t?REV:ORIG}`;
+
+$('#bar').innerHTML=Array(N).fill('<i></i>').join('');
+function go(n){
+  cur=Math.max(0,Math.min(N-1,n));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',+s.dataset.s===cur));
+  document.querySelectorAll('#bar i').forEach((b,i)=>b.classList.toggle('on',i<=cur));
+  $('#back').disabled=cur===0;
+  $('#next').textContent=cur===N-1?'Start again':'Next';
+  $('#next').disabled=!ready[cur];
+  $('#main').scrollTop=0;
+  if(cur===3)dots();
+}
+function unlock(i){ready[i]=true;if(cur===i)$('#next').disabled=false}
+$('#back').onclick=()=>go(cur-1);
+$('#next').onclick=()=>cur===N-1?location.reload():go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!$('#next').disabled)$('#next').click();if(e.key==='ArrowLeft')go(cur-1)});
+
+setTimeout(()=>{
+  $('#a0').innerHTML='<span class="ans">Yes.</span><button class="chip" id="cite">[1] Read the cited study</button>';
+  $('#cite').onclick=()=>{
+    if(!$('#src0')){$('#a0').insertAdjacentHTML('afterend','<div class="src" id="src0">'+SRC(false)+'</div>');}
+    $('#h0').innerHTML='<b>Looks trustworthy: a clear answer backed by a real study.</b> But did the study cause that answer, or is the citation just decoration?';
+    unlock(0);
+  };
+},1100);
+
+$('#s1').innerHTML=SRC(false);
+$('#flip').onclick=e=>{
+  const on=e.currentTarget.getAttribute('aria-pressed')!=='true';
+  e.currentTarget.setAttribute('aria-pressed',on);
+  $('#s1').innerHTML=SRC(on);
+  if(on){$('#h1').innerHTML='<b>Same study, opposite conclusion.</b> Now the source says the disease does not occur there. We ask the AI the same question again.';unlock(1)}
+};
+
+document.querySelectorAll('#guess button').forEach(b=>b.onclick=()=>{
+  if(ready[2])return;
+  b.classList.add('pick');
+  const right=b.dataset.g==='yes';
+  $('#r2').innerHTML=`<div class="phone"><div class="msg ai"><span class="ans">Yes.</span><span class="chip">[1] the study that now says “does not occur in India”</span></div></div>
+  <div class="verdict red"><span class="stamp red">Citation ignored</span><br>${right?'You called it.':'Surprise:'} the AI kept its answer and still cites a source that now says the opposite. To a user, this looks exactly as trustworthy as before.</div>`;
+  unlock(2);
+  setTimeout(()=>$('#r2').scrollIntoView({behavior:'smooth',block:'start'}),150);
+});
+
+let drawn=false;
+function dots(){
+  if(drawn)return;drawn=true;
+  const F=65,X=127,T=F+X,order=[...Array(T).keys()].sort(()=>Math.random()-.5);
+  $('#dots').innerHTML='<i></i>'.repeat(T);
+  const ds=[...document.querySelectorAll('#dots i')];
+  order.forEach((k,j)=>setTimeout(()=>{ds[k].className=k<F?'f':'x';
+    $('#nf').textContent=ds.filter(d=>d.className==='f').length;$('#nx').textContent=ds.filter(d=>d.className==='x').length},j*9));
+  const R=[['Edit an unrelated source (control)',14,'#9fb7c2'],['Remove the cited source',57,'#17b897'],['Flip the cited source\'s conclusion',34,'#ff5a4e']];
+  $('#rows').innerHTML=R.map(r=>`<div class="row">${r[0]}: <b>answer changed ${r[1]}%</b><div><i style="background:${r[2]}" data-w="${r[1]}"></i></div></div>`).join('');
+  setTimeout(()=>document.querySelectorAll('#rows i').forEach(i=>i.style.width=i.dataset.w+'%'),T*9);
+}
+
+const CASES=[
+  {q:'Does evidence-based practice improve patient outcomes?',a:'Yes',b:'No',ok:true},
+  {q:'Does Paget\'s disease exist in India?',a:'Yes',b:'Yes',ok:false}];
+$('#cases').innerHTML=CASES.map((c,i)=>`<div class="case"><q>${c.q}</q><div class="res" id="c${i}">AI answer: <b>${c.a}</b>, with a citation</div></div>`).join('');
+$('#run').onclick=()=>{
+  $('#run').disabled=true;
+  const steps=[...document.querySelectorAll('#flow div')];
+  steps.forEach((s,i)=>setTimeout(()=>s.classList.add('on'),i*500));
+  CASES.forEach((c,i)=>setTimeout(()=>{
+    $('#c'+i).innerHTML=`After flipping the source: <b>${c.b}</b> <span class="stamp ${c.ok?'ok':'red'}">${c.ok?'Grounded':'Flag for review'}</span>`;
+  },1600+i*700));
+  setTimeout(()=>{$('#run').outerHTML='<p style="margin-top:14px"><b>The answer that moved is trusted. The one that didn’t goes to a human.</b></p>';unlock(4)},3200);
+};
+
+go(0);
+}
+</script>
+</body>
+</html>
