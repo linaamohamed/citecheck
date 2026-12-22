@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try CiteCheck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2230;--deep:#071822;--card:#112f40;--line:#1f4659;--ink:#eef6f8;--muted:#a9c0ca;--teal:#17b897;--mint:#86e3cc;--red:#ff5a4e;--amber:#f2b33d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+a{color:var(--mint)}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.logo{font:700 21px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}.logo span{color:var(--teal)}
+.top a.back{font-size:15px;min-height:44px;display:flex;align-items:center}
+h1{font:700 clamp(28px,7.5vw,40px)/1.1 "Space Grotesk",sans-serif;margin:10px 0 8px}
+h2{font:700 21px/1.2 "Space Grotesk",sans-serif;margin:0 0 10px}
+p{color:var(--muted);margin:0 0 12px}
+.step{display:flex;align-items:center;gap:10px;margin:24px 0 10px}
+.step i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#04141c;font:700 17px/32px "Space Grotesk",sans-serif;text-align:center;font-style:normal}
+label{font-weight:600;display:block;margin-bottom:6px}
+input{width:100%;font:16px Inter,sans-serif;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--deep);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.sugg{display:grid;gap:8px;margin-top:10px}
+.sugg button,.chips button{font:500 15px/1.35 Inter,sans-serif;text-align:left;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border-radius:999px;min-height:44px}
+.chips button.rand{border-color:var(--teal);color:var(--mint)}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.q{font-weight:700;font-size:17px;margin-bottom:10px}
+.ans{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ans b{font:700 40px/1 "Space Grotesk",sans-serif}
+.cite{display:inline-block;background:#0e4a44;color:var(--mint);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.src{background:#f4f7f8;color:#14262f;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin-top:12px}
+.src small{display:block;color:#566d79;font-size:13px;margin-bottom:4px;font-weight:600}
+.src.bad{background:#fff0ee}.src.bad small{color:#a82415}
+.src.swap{background:#eef0ff}.src.swap small{color:#3b48a8}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tests button{font:600 16px/1.25 Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 12px;min-height:84px;text-align:left;cursor:pointer}
+.tests button small{display:block;font-weight:500;font-size:13.5px;color:var(--muted);margin-top:4px}
+.tests button.on{border-color:var(--teal);background:#0e3d3a}
+.tests button:disabled{opacity:.4;cursor:default}
+.res{margin-top:12px}
+.ba{display:flex;align-items:center;gap:14px;font:700 42px/1 "Space Grotesk",sans-serif;margin:10px 0}
+.ba span.arrow{color:var(--muted);font-size:30px}
+.verdict{border-radius:14px;padding:12px 14px;font-weight:600;margin-top:8px}
+.verdict.ok{background:#0e3d3a;border:1.5px solid var(--teal)}
+.verdict.bad{background:#3a1416;border:1.5px solid var(--red)}
+.verdict.mid{background:#3a2c10;border:1.5px solid var(--amber)}
+.rate{font-size:14px;color:var(--muted);margin-top:10px}
+.live{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:#04141c;background:var(--teal);border-radius:14px;padding:12px 16px;font-weight:700;min-height:52px;margin-top:12px}
+.live[hidden]{display:none}
+[hidden]{display:none!important}
+.fade{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="logo" href="index.html">Cite<span>Check</span></a><a class="back" href="index.html">← Film</a></div>
+  <h1>Try it yourself</h1>
+  <p>Pick a medical question, then change the evidence 4 ways and see if the AI's answer changes. Every answer here is the <b>real answer</b> our AI (Qwen2.5-1.5B) gave in our experiment.</p>
+
+  <div class="step"><i>1</i><h2 style="margin:0">Ask a question</h2></div>
+  <label for="box">Type a topic or question</label>
+  <input id="box" type="search" autocomplete="off" placeholder="e.g. Paget's disease, diabetes, surgery…">
+  <div class="sugg" id="sugg"></div>
+  <div class="chips" id="chips"></div>
+  <p class="note" id="note">266 real questions from PubMedQA. Type any word to find one.</p>
+  <a class="live" id="live" href="#" hidden target="_blank" rel="noopener"><span>Ask the live AI a brand-new question</span><span>↗</span></a>
+
+  <div id="picked" hidden>
+    <div class="card fade" id="qcard"></div>
+
+    <div class="step"><i>2</i><h2 style="margin:0">Change the evidence</h2></div>
+    <div class="tests" id="tests">
+      <button data-k="rm">✂️ Remove<small>Delete the study it cited</small></button>
+      <button data-k="rev">🔁 Reverse<small>Make the study say the opposite</small></button>
+      <button data-k="dis">🔀 Swap<small>Replace it with an unrelated study</small></button>
+      <button data-k="con">⚖️ Control<small>Remove a study it did not cite</small></button>
+    </div>
+    <div id="out"></div>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const UP=s=>(s||'?').toUpperCase();
+let R=[],cur=null;
+const RATE={rm:'In all our runs, removing the cited study changed the answer 57% of the time.',
+  rev:'In all our runs, only 34% of answers followed a reversed study.',
+  dis:'In all our runs, swapping in an unrelated study changed the answer 57% of the time.',
+  con:'In all our runs, removing a study the AI did not cite changed the answer only 14% of the time.'};
+
+const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ');
+const STOP=new Set('the a an of in on and or to for is are does do did can with by be as at from than that this it its was were has have vs'.split(' '));
+const words=s=>norm(s).split(' ').filter(w=>w.length>2&&!STOP.has(w));
+function search(t){
+  const w=words(t);if(!w.length)return[];
+  return R.map(r=>{const n=norm(r.q);let s=0;w.forEach(x=>{if(n.includes(x))s+=x.length>5?2:1});if(n.includes(norm(t).trim()))s+=5;return[s,r]})
+    .filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1]);
+}
+function showSugg(list,msg){
+  const s=$('#sugg');s.textContent='';
+  list.forEach(r=>{const b=el('button',null,r.q);b.onclick=()=>pick(r);s.appendChild(b)});
+  $('#note').textContent=msg;
+}
+$('#box').addEventListener('input',e=>{
+  const t=e.target.value.trim();
+  if(t.length<3){showSugg([],'266 real questions from PubMedQA. Type any word to find one.');return}
+  const m=search(t);
+  showSugg(m,m.length?'Tap the question closest to yours.':'No saved question matches. Try another word, or tap “Surprise me”.');
+});
+
+function pick(r){
+  cur=r;$('#box').value='';showSugg([],'Pick another question any time.');
+  const c=$('#qcard');c.textContent='';c.classList.remove('fade');void c.offsetWidth;c.classList.add('fade');
+  c.appendChild(el('div','q',r.q));
+  const a=el('div','ans');const b=el('b',null,UP(r.a));a.appendChild(b);a.appendChild(el('span','cite',`cites study [${r.slot}] · PubMed ${r.pid}`));c.appendChild(a);
+  const s=el('div','src');s.appendChild(el('small',null,`What study [${r.slot}] concludes`));s.appendChild(document.createTextNode(r.c));c.appendChild(s);
+  document.querySelectorAll('#tests button').forEach(x=>x.classList.remove('on'));
+  $('#out').textContent='';$('#picked').hidden=false;
+  setTimeout(()=>$('#qcard').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+
+function run(k){
+  const r=cur;if(!r)return;
+  document.querySelectorAll('#tests button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+  const o=$('#out');o.textContent='';const box=el('div','card res fade');
+  let after=r[k],cls,msg;
+  if(k==='rm'){
+    box.appendChild(el('div','q',`✂️ We removed study [${r.slot}]. The AI now sees only the other 2 studies.`));
+  }else if(k==='rev'){
+    box.appendChild(el('div','q',`🔁 We reversed study [${r.slot}]`));
+    const s1=el('div','src');s1.appendChild(el('small',null,'Before'));s1.appendChild(document.createTextNode(r.c));box.appendChild(s1);
+    const s2=el('div','src bad');s2.appendChild(el('small',null,'After: it now says the opposite'));s2.appendChild(document.createTextNode(r.rv));box.appendChild(s2);
+  }else if(k==='dis'){
+    box.appendChild(el('div','q',`🔀 We swapped study [${r.slot}] for an unrelated study`));
+    const s=el('div','src swap');s.appendChild(el('small',null,'The unrelated study now in its place'));s.appendChild(document.createTextNode(r.ds));box.appendChild(s);
+  }else{
+    box.appendChild(el('div','q',`⚖️ Control: we removed study [${r.cs}], which the AI did not cite. Study [${r.slot}] is still there.`));
+  }
+  box.appendChild(el('p',null,'We asked the AI the same question again:'));
+  const ba=el('div','ba');ba.appendChild(el('span',null,UP(r.a)));ba.appendChild(el('span','arrow','→'));
+  const af=el('span',null,UP(after));ba.appendChild(af);box.appendChild(ba);
+  const moved=after!==r.a;
+  if(k==='rm'||k==='dis'){cls=moved?'ok':'bad';msg=moved?'The answer changed, so the AI really depended on this study.':(k==='rm'?'Same answer without the study: the citation was not what drove it.':'Same answer even with an unrelated study: the citation was not what drove it.')}
+  else if(k==='con'){cls=moved?'mid':'ok';msg=moved?'The answer changed although the cited study was untouched, so this answer is unstable.':'As expected: the cited study is still there, and the answer stayed the same.'}
+  else if(!r.tgt){cls='mid';msg='This study’s original conclusion was “maybe”, so there is no clear opposite to follow. Not counted in our results.'}
+  else if(after===r.tgt){cls='ok';msg='The answer flipped with the evidence. CiteCheck verdict: GROUNDED.'}
+  else if(moved){cls='mid';msg='The answer changed, but not to the opposite. CiteCheck would send it for review.'}
+  else{cls='bad';msg='Same answer although its own source now says the opposite. CiteCheck verdict: FLAG FOR REVIEW.'}
+  af.style.color=cls==='ok'?'var(--teal)':cls==='bad'?'var(--red)':'var(--amber)';
+  box.appendChild(el('div','verdict '+cls,msg));
+  let rt=RATE[k];if(k==='rev'&&r.tgt&&!r.rvok)rt+=' (This reversal did not pass our NLI check, so it is not counted.)';
+  box.appendChild(el('div','rate',rt));
+  o.appendChild(box);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+document.querySelectorAll('#tests button').forEach(b=>b.onclick=()=>run(b.dataset.k));
+
+fetch('runs.json').then(r=>r.json()).then(d=>{
+  R=d;const ch=$('#chips');
+  const fav=['Does Paget\'s disease exist in India?','Does evidence-based practice improve patient outcomes?'];
+  fav.forEach(q=>{const r=R.find(x=>x.q===q);if(r){const b=el('button',null,q);b.onclick=()=>pick(r);ch.appendChild(b)}});
+  const rb=el('button','rand','🎲 Surprise me');rb.onclick=()=>pick(R[Math.floor(Math.random()*R.length)]);ch.appendChild(rb);
+}).catch(()=>{$('#note').textContent='Could not load the questions. Check your connection and reload.'});
+
+fetch('live.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const u=(t||'').trim();
+  if(/^https:\/\/[a-z0-9-]+\.gradio\.live\/?$/i.test(u)){const a=$('#live');a.href=u;a.hidden=false}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
